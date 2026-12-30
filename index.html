@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الخط المقطوع — حكاية تفاعلية</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      background: #06080c;
+      color: #f3f4f6;
+      padding: 16px;
+      margin: 0;
+      line-height: 2.12;
+    }
+    .card {
+      max-width: 840px;
+      margin: 16px auto;
+      background: #101521;
+      border: 1px solid #242e45;
+      padding: 26px;
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: #9ca3af;
+    }
+    .badge {
+      background: #1c253b;
+      color: #e5e7eb;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: bold;
+    }
+    .meters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 600px) {
+      .meters { grid-template-columns: 1fr; }
+    }
+    .meter-box {
+      background: #0a0e17;
+      border: 1px solid #1d263a;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .bar {
+      height: 8px;
+      background: #1a2234;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .fill-tension {
+      height: 100%;
+      width: 28%;
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+      transition: width 0.25s ease;
+    }
+    .fill-truth {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+      transition: width 0.25s ease;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 23px;
+      color: #ffffff;
+    }
+    .clue {
+      font-size: 13.5px;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.09);
+      border-right: 3px solid #f59e0b;
+      padding: 9px 13px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .whisper {
+      font-size: 13px;
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.08);
+      border-right: 3px solid #ef4444;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+    .scene-text {
+      font-size: 17.5px;
+      color: #e5e7eb;
+      margin-bottom: 22px;
+      white-space: pre-line;
+    }
+    .choices button {
+      display: block;
+      width: 100%;
+      margin: 10px 0;
+      padding: 15px 17px;
+      font-size: 16px;
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 11px;
+      border: 1px solid #2b3854;
+      background: #172033;
+      color: #f9fafb;
+      text-align: right;
+      transition: 0.15s ease;
+    }
+    .choices button:hover {
+      background: #22304d;
+      border-color: #607bb5;
+      transform: translateY(-1px);
+    }
+    .lock-box {
+      background: #1d1016;
+      border: 1px solid #991b1b;
+      padding: 22px;
+      border-radius: 13px;
+      margin-top: 12px;
+    }
+    .lock-box input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 9px;
+      border: 1px solid #4b5563;
+      background: #0b0e15;
+      color: #fff;
+      font-size: 16px;
+      margin: 10px 0;
+      text-transform: uppercase;
+    }
+    .lock-box button {
+      width: 100%;
+      padding: 13px;
+      border-radius: 9px;
+      border: none;
+      background: #dc2626;
+      color: #fff;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .error {
+      color: #fca5a5;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+    .channel {
+      color: #93c5fd;
+      font-weight: bold;
+    }
+    .ending-box {
+      background: #0e1a2c;
+      border: 1px solid #2d5691;
+      padding: 22px;
+      border-radius: 13px;
+      text-align: center;
+      margin-top: 14px;
+    }
+    .notes {
+      margin-top: 18px;
+      background: #0b0f18;
+      border: 1px solid #1d263a;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .controls button {
+      flex: 1;
+      padding: 10px;
+      border-radius: 9px;
+      border: 1px solid #2b354b;
+      background: #0e131d;
+      color: #cbd5e1;
+      cursor: pointer;
+      font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="top-bar">
+      <span class="badge" id="scene-badge">المشهد 1 / 60</span>
+      <span id="chapter-label">الفصل 1: الكمين</span>
+      <span>الخط المقطوع ☎️</span>
+    </div>
+
+    <div class="meters">
+      <div class="meter-box">
+        <div class="meter-label">
+          <span>مؤشر التوتر والخطر</span>
+          <span id="tension-value">28%</span>
+        </div>
+        <div class="bar"><div class="fill-tension" id="tension-fill"></div></div>
+      </div>
+      <div class="meter-box">
+        <div class="meter-label">
+          <span>كشف الحقيقة</span>
+          <span id="truth-value">10%</span>
+        </div>
+        <div class="bar"><div class="fill-truth" id="truth-fill"></div></div>
+      </div>
+    </div>
+
+    <h1 id="scene-title"></h1>
+    <div class="clue" id="scene-clue"></div>
+    <div class="whisper" id="scene-whisper"></div>
+    <div class="scene-text" id="scene-text"></div>
+    <div class="choices" id="choices"></div>
+    <div id="extra-area"></div>
+
+    <div class="notes" id="clues-log">مفكرة الأدلة: لسه بتبدأ...</div>
+
+    <div class="controls">
+      <button type="button" onclick="goBack()">رجوع خطوة</button>
+      <button type="button" onclick="restartStory()">إعادة من الأول</button>
+    </div>
+  </div>
+
+  <script>
+    const PASSCODE = "KHT-703M";
+    const CHANNEL = "@joker_428";
+    const LOCK_SCENE = 31;
+    const END_SCENE = 60;
+
+    let unlocked = false;
+    let currentScene = 1;
+    let tension = 28;
+    let truth = 10;
+    let collectedClues = [];
+    let historyStack = [];
+
+    const chapters = [
+      [1, 10, "الفصل 1: الكمين"],
+      [11, 20, "الفصل 2: أرشيف الشقة"],
+      [21, 30, "الفصل 3: عين العمارة"],
+      [31, 31, "الفصل 4: القفل الناري"],
+      [32, 45, "الفصل 5: المطاردة في الضلمة"],
+      [46, 59, "الفصل 6: وجه الحقيقة"],
+      [60, 60, "النهاية"]
+    ];
+
+    const whispers = [
+      "صوت خفيف في السماعة: «نفسك اللي بتتنفس في ضهرك مش بتاعك».",
+      "إشعار على الموبايل: «تمت مشاهدة البث المباشر من جهاز مجهول».",
+      "تكة مفتاح في القفل... بس مفيش حد لمس الباب.",
+      "العداد بيقرب من 3:15، والهواء في الطرقة بقى ساقع فجأة."
+    ];
+
+    const customScenes = {
+      1: {
+        title: "الساعة 3:12 الفجر",
+        clue: "سلك التليفون مقطوع من الحيطة، بس السماعة دافية.",
+        text: "عمك سايبلك وصية تستلم ملفها من شقة قديمة في آخر شارع في العمارة، محدش فتحها من 11 سنة. اللمبة اللي فوق راسك بترعش، وفجأة التليفون الأرضي يرن رنة تقيلة تهز الحيطة. الكابل متقطع... ومع كده الصوت واضح: «إنت ليه فتحت الباب؟ اللي وراك اتقفل من بره».",
+        options: [
+          { label: "ترد وتقوله: «مين اللي قفل الباب وبتراقبني من إمتى؟»", next: 2, t: 8, tr: 8, note: "رديت على الخط المقطوع" },
+          { label: "تقفل النور وتقرب من العين السحرية تشوف مين بره", next: 4, t: 12, tr: 5, note: "راقبت الطرقة في الضلمة" }
+        ]
+      },
+      2: {
+        title: "المفتاح الدافي",
+        clue: "المفتاح اللي في جيبك محفور عليه رقم 14B.",
+        text: "الصوت بيضحك ضحكة واطية: «أهلاً... كنت متأكد إنك هترد. اسمعني كويس، اللي واقف قدام بابك مش البواب. معاه نسخة من المفتاح اللي في جيبك». تحط إيدك في جيبك تحس إن المعدن سخن لدرجة تلسع.",
+        options: [
+          { label: "تطلع المفتاح وتحطه على ترابيزة الصالة وتراقبه", next: 5, t: 6, tr: 10, note: "عزلت المفتاح 14B" },
+          { label: "تفتح المزلاج نص فتحة وتلمح وشه", next: 7, t: 15, tr: 12, note: "لمحت ظل غريب بره" }
+        ]
+      },
+      31: {
+        title: "الخط اتقفل... والكمين بدأ",
+        clue: "تم إغلاق القناة الصوتية مؤقتاً لحماية الملف.",
+        text: "صفارة حادة بتضرب في ودنك، وشاشة الموبايل بتسود فجأة. الصوت بيقولك ببرود: «لحد هنا واللعبة بتختبر أعصابك. نص الحقيقة اتكشف، والنص التاني هيقلب كل اللي صدقته. اكتب الكود عشان تكمل من المشهد 32».",
+        options: []
+      },
+      60: {
+        title: "نهاية الخط المقطوع",
+        clue: "آخر تسجيل اتبعت من تليفونك.",
+        text: "المكالمة بتتقفل بصوت ترباس بيتقفل من جوه. يجيلك إشعار بصورة ليك وأنت واقف تحت العمارة من أول يوم... ومعاها جملة واحدة: «اللي كان بيحذرك طول الوقت هو اللي كتب كل قرار خدته».",
+        options: []
+      }
+    };
+
+    const arcs = {
+      1: [
+        ["ظل على الحيطة", "بتلمح خيال حد واقف ورا الستارة، والستارة بتتحرك لوحدها كأن في حد بيعد أنفاسك. على الأرض فيه كارت قديم مكتوب عليه رقم الدور اللي تحتك.", "افتح الستارة فوراً", "امسك كشاف الموبايل وراقب الأرض"],
+        ["خبطة على الماسورة", "مواسير الميه بتخبط 3 خبطات متتالية... نفس إيقاع كود مورسي قديم، وبعدها سكتة تامة تخلّي ودنك تصفر.", "سجّل الإيقاع بالموبايل", "انزل تحت الحوض وافتح الباب الخشبي"],
+        ["ريحة الدخان البارد", "ريحة ورق محروق بتدخل من تحت باب الأوضة المقفولة، ومعاها صوت قلم بيكتب بسرعة كأن حد بيسجل اعتراف.", "خبط على الباب واسأل مين جوه", "دور على المفتاح الاحتياطي تحت السجادة"],
+        ["الرسالة الصوتية الأولى", "موبايلك بيفتح لوحده فويس نوت مدته 9 ثواني: «متثقش في اللي قالك تعال الساعة 3»... وفي الخلفية صوت باب شقتك بيتقفل.", "اسمعه تاني وركّز في الخلفية", "ابعته لرقمك التاني قبل ما يتمسح"],
+        ["الصورة المقلوبة", "على الحيطة صورة لعمك متشالة من مكانها، ووراها مكتوب بالقلم الأحمر: «الخط مقطوع عشان محدش يسمع».", "فك اللوح الخشبي اللي ورا الصورة", "رجّع الصورة زي ما كانت واطلع"],
+        ["ساعة الحيط", "عقارب الساعة واقفة عند 3:12، بس في لمبة حمراء صغيرة بتنور جوه المينا كل ما تتحرك.", "افتح غطا الساعة", "صوّر الساعة فلاش عشان تشوف الرقم"],
+        ["الظرف الأصفر", "تلاقي ظرف تحت البلاطة مكتوب عليه اسمك، وجواه نسخة من بطاقة قديمة وصورة ليك من أسبوع.", "اقرأ الخطاب اللي جوه", "خبي الظرف في جيبك وكمل تفتيش"]
+      ],
+      2: [
+        ["دفتر الحسابات", "دفتر قديم فيه أسماء ناس دخلت العمارة دي ومخرجتش في نفس الليلة، وآخر سطر فاضي ومستني اسمك.", "دور على اسم عمك", "صوّر آخر صفحة قبل ما تسيبه"],
+        ["كاسيت المكتب", "شريط كاسيت عليه اسم «المكالمة 0»... أول ما تشغله تسمع صوتك وأنت بتسأل عن الملف.", "كمّل سماع الشريط", "اقفل الكاسيت وادخل البلكونة"],
+        ["رقم الشقة التانية", "في ورقة بتقول إن الشقة اللي قصادك فيها نفس التليفون بس من غير سماعة، والنور بتاعها مطفي من سنين.", "بص من عين الباب على الشقة اللي قصادك", "انزل السلم نص دور واسمع"],
+        ["مكالمة فائتة", "تليفونك بيسجل مكالمة من «البيت» رغم إنك مش متجوز ولا عندك بيت هنا، والخط مفتوح على صمت تقيل.", "رد على الرقم ده", "احظر الرقم وشوف هيرن من رقم تاني ولا لأ"]
+      ],
+      3: [
+        ["البث المتأخر", "كاميرا الطرقة بتوريك واقف قدام الباب من دقيقتين... بس لابس جاكيت مش بتاعك وباصص لفوق.", "افتح الباب فجأة", "اطفي نور الشقة واستنى 30 ثانية"],
+        ["انقطاع الكهربا", "العمارة كلها بتطفي، وبتفضل لمبة واحدة منورة في الدور اللي تحتك، ومعاها صوت مفاتيح بتقع.", "انزل للدور اللي تحتك بحذر", "استخدم فلاش الموبايل وافتح الشباك"],
+        ["صوت المصعد", "الأسانسير بيطلع من الجراج وبيقف عند دورك... من غير ما حد يطلبه، والمراية جواه مشعورة.", "استنى تشوف الباب هيتفتح ولا لأ", "افصل زرار الطوارئ من اللوحة"]
+      ],
+      5: [
+        ["الممر الضيق", "بعد ما فتحت الكود، بتلاقي سلم حديدي نازل على المنور وصوت خطوات وراك بيقلّد نفس سرعتك.", "انزل السلم بسرعة", "اطلع على السطح واكسر القفل"],
+        ["شنطة العربية", "في الجراج عربية مطفية أنوارها، والشنطة بتتحرك من جوه كأن حد بيحاول يخرج.", "افتح الشنطة بمفتاح عمك", "اكتب رقم اللوحة واهرب من الباب الخلفي"],
+        ["غرفة المراقبة", "تلاقي شاشات متوصلة بكاميرات الشارع كله... وكلها مركزة على خطواتك من لحظة وصولك.", "افصل الكابل الرئيسي", "شوف آخر تسجيل محفوظ قبل ما يطفي"]
+      ],
+      6: [
+        ["الاعتراف الأول", "شخص واقف في نهاية الطرقة ومعاه الملف اللي جيت عشانه... وبيقولك إنه كان بيحميك من بداية الليلة.", "اسمع كلامه للآخر", "امسك الملف واضرب الكشاف فيه"],
+        ["الاسم الحقيقي", "تكتشف إن المكالمة الأولى مكنتش تحذير... كانت إشارة بداية ليك عشان تكمل اللي اتكتب.", "واجهه باللي عرفته", "ارجع للشقة واقفل الباب من جوه"],
+        ["الاختيار الأخير", "قدامك بابين: واحد يطلعك للشارع، والتاني يوديك للأوضة اللي فيها أصل الحكاية.", "افتح باب الأوضة", "اهرب للشارع ونادي على النجدة"]
+      ]
+    };
+
+    function getChapter(id) {
+      for (const [s, e, name] of chapters) {
+        if (id >= s && id <= e) return name;
+      }
+      return "الخط المقطوع";
+    }
+
+    function getScene(id) {
+      if (customScenes[id]) {
+        return { chapter: getChapter(id), ...customScenes[id] };
+      }
+      const ch = getChapter(id);
+      const arcNum = id <= 10 ? 1 : id <= 20 ? 2 : id <= 30 ? 3 : id <= 45 ? 5 : 6;
+      const pool = arcs[arcNum];
+      const item = pool[id % pool.length];
+      const nextA = Math.min(END_SCENE, id + 1);
+      const nextB = (id + 2 === LOCK_SCENE && !unlocked) ? LOCK_SCENE : Math.min(END_SCENE, id + 2);
+
+      return {
+        chapter: ch,
+        title: `${item[0]} — مشهد ${id}`,
+        clue: `دليل مشهد ${id}: ${item[1].split(".")[0]}.`,
+        text: `${item[1]} كل ثانية بتعدي بتقربك من اللي مستنيك في آخر الخط.`,
+        options: [
+          { label: item[2], next: nextA, t: 5, tr: 7, note: item[2] },
+          { label: item[3], next: nextB, t: 9, tr: 4, note: item[3] }
+        ]
+      };
+    }
+
+    function renderScene(sceneId, pushHistory = true, deltaT = 0, deltaTr = 0, note = "") {
+      if (pushHistory && currentScene !== sceneId) {
+        historyStack.push({
+          scene: currentScene,
+          tension,
+          truth,
+          clues: [...collectedClues]
+        });
+      }
+      currentScene = sceneId;
+      tension = Math.max(10, Math.min(100, tension + deltaT));
+      truth = Math.max(0, Math.min(100, truth + deltaTr));
+      if (note && !collectedClues.includes(note)) {
+        collectedClues.push(note);
+      }
+
+      const scene = getScene(sceneId);
+      document.getElementById("scene-badge").textContent = `المشهد ${sceneId} / ${END_SCENE}`;
+      document.getElementById("chapter-label").textContent = scene.chapter;
+      document.getElementById("tension-value").textContent = `${tension}%`;
+      document.getElementById("tension-fill").style.width = `${tension}%`;
+      document.getElementById("truth-value").textContent = `${truth}%`;
+      document.getElementById("truth-fill").style.width = `${truth}%`;
+      document.getElementById("scene-title").textContent = scene.title;
+      document.getElementById("scene-clue").textContent = scene.clue;
+
+      const whisperEl = document.getElementById("scene-whisper");
+      if (sceneId === LOCK_SCENE || sceneId === END_SCENE) {
+        whisperEl.style.display = "none";
+      } else {
+        whisperEl.style.display = "block";
+        whisperEl.textContent = whispers[(sceneId + Math.floor(tension / 25)) % whispers.length];
+      }
+
+      document.getElementById("scene-text").textContent = scene.text;
+
+      const choicesEl = document.getElementById("choices");
+      const extraEl = document.getElementById("extra-area");
+      choicesEl.innerHTML = "";
+      extraEl.innerHTML = "";
+
+      if (sceneId === LOCK_SCENE && !unlocked) {
+        extraEl.innerHTML = `
+          <div class="lock-box">
+            <div>اكتب كود الفتح عشان تكمل من المشهد 32:</div>
+            <input type="text" id="pass-input" placeholder="ادخل الكود هنا" autocomplete="off" />
+            <button type="button" onclick="checkPasscode()">فتح باقي الحكاية</button>
+            <div class="channel" style="margin-top:12px;">لو معاكش الكود، اطلبه من القناة: ${CHANNEL}</div>
+            <div class="error" id="pass-error"></div>
+          </div>
+        `;
+      } else if (sceneId === END_SCENE) {
+        extraEl.innerHTML = `
+          <div class="ending-box">
+            <h2 style="margin:0 0 8px;">استنى باقي الحكايات</h2>
+            <p style="margin:0;color:#cbd5e1;">تابع القناة <span class="channel">${CHANNEL}</span> عشان يوصلك الجزء الجاي والأكواد أول بأول.</p>
+          </div>
+        `;
+      } else {
+        scene.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = opt.label;
+          btn.onclick = () => renderScene(opt.next, true, opt.t || 0, opt.tr || 0, opt.note || "");
+          choicesEl.appendChild(btn);
+        });
+      }
+
+      const logEl = document.getElementById("clues-log");
+      if (collectedClues.length === 0) {
+        logEl.textContent = "مفكرة الأدلة: لسه بتبدأ...";
+      } else {
+        logEl.textContent = "مفكرة الأدلة: " + collectedClues.slice(-5).join(" • ");
+      }
+    }
+
+    function checkPasscode() {
+      const input = document.getElementById("pass-input").value.trim().toUpperCase();
+      const err = document.getElementById("pass-error");
+      if (input === PASSCODE) {
+        unlocked = true;
+        renderScene(LOCK_SCENE + 1, true, 8, 12, "تم فتح القفل بالكود");
+      } else {
+        err.textContent = `الكود غلط. ادخل القناة ${CHANNEL} وخد الكود الصحيح.`;
+      }
+    }
+
+    function goBack() {
+      if (historyStack.length > 0) {
+        const prev = historyStack.pop();
+        tension = prev.tension;
+        truth = prev.truth;
+        collectedClues = prev.clues;
+        renderScene(prev.scene, false, 0, 0, "");
+      }
+    }
+
+    function restartStory() {
+      historyStack = [];
+      unlocked = false;
+      tension = 28;
+      truth = 10;
+      collectedClues = [];
+      renderScene(1, false, 0, 0, "");
+    }
+
+    renderScene(1, false, 0, 0, "");
+  </script>
+</body>
+</html>
